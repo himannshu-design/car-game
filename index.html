@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Himachal Car Driving - Open World</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b1a12;color:#fff;font-family:sans-serif;text-align:center;overflow:hidden}
+header{padding:6px}
+h1{margin:2px;font-size:20px;color:#ffcc00}
+#top{display:flex;justify-content:center;gap:8px;font-size:13px;flex-wrap:wrap}
+#top span{background:#1e3a2a;padding:5px 10px;border-radius:20px}
+canvas{display:block;margin:2px auto;background:#7db96a;border:3px solid #fff;border-radius:12px;max-width:98vw;max-height:58vh}
+#controls{display:flex;justify-content:space-between;align-items:flex-end;padding:6px 10px;gap:8px}
+#steer{width:120px;height:120px;border-radius:50%;background:#222;border:5px solid #ffcc00;font-size:34px;color:#fff}
+#steer:active{background:#444}
+.pedals{display:flex;gap:10px}
+.pedal{width:72px;height:110px;border-radius:14px;border:0;font-weight:bold;font-size:14px;color:#fff}
+#brake{background:#dc2626}
+#acc{background:#16a34a}
+#horn{width:100%;padding:10px;background:#f59e0b;border:0;border-radius:10px;font-weight:bold;font-size:16px;margin:4px auto;max-width:360px}
+#msg{position:absolute;left:0;right:0;top:38%;font-size:26px;font-weight:bold;text-shadow:0 2px 8px #000}
+</style>
+</head>
+<body>
+<header><h1>🏔️ Himachal Open World Drive</h1>
+<div id="top"><span id="score">Score: 0</span><span id="speed">0 km/h</span><span id="dist">0 m</span><span>⛽ Petrol: <b id="fuel">100</b>%</span></div></header>
+<div style="position:relative">
+<canvas id="game" width="380" height="520"></canvas>
+<div id="msg">▶ START dabake chala</div>
+</div>
+<button id="horn" onclick="beep()">📯 HORN - Himachali Style</button>
+<div id="controls">
+<button id="steer" onmousedown="steerL=true" onmouseup="steerL=false" ontouchstart="steerL=true" ontouchend="steerL=false">⟲</button>
+<button id="startBtn" onclick="startGame()" style="padding:12px 18px;background:#16a34a;color:#fff;border:0;border-radius:12px;font-weight:bold">▶ START</button>
+<div class="pedals">
+<button class="pedal" id="brake" onmousedown="braking=true" onmouseup="braking=false" ontouchstart="braking=true
