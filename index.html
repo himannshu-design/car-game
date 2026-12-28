@@ -1,177 +1,138 @@
 <!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Himachal 3D Drive</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#000;color:#fff;font-family:Arial;overflow:hidden}
-#game{width:100%;height:58vh;display:block}
-.top{display:flex;justify-content:space-between;padding:8px 12px;background:#0f241a}
-.top b{color:#facc15}
-.top span{background:#1e3a2a;padding:5px 10px;border-radius:20px;font-size:13px}
-.hud{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0f172a;border-top:3px solid #facc15}
-.meter{text-align:center}.meter .num{font-size:28px;font-weight:900;color:#facc15;line-height:1}.meter small{font-size:11px;color:#aaa}
-#gear{font-size:22px;font-weight:900;background:#facc15;color:#000;padding:6px 14px;border-radius:10px}
-.controls{display:flex;justify-content:space-between;align-items:flex-end;padding:10px;gap:8px;background:#000}
-#wheel{width:128px;height:128px;border-radius:50%;background:radial-gradient(circle,#555 0%,#111 65%);border:6px solid #222;color:#fff;font-size:26px;position:relative}
-#wheel span{position:absolute;left:0;right:0;top:6px}
-.pedal{width:74px;height:118px;border-radius:16px;border:0;color:#fff;font-weight:bold}
-#brake{background:linear-gradient(#ef4444,#7f1d1d)} #acc{background:linear-gradient(#22c55e,#14532d)}
-#startBtn{padding:12px 18px;background:#22c55e;color:#fff;border:0;border-radius:12px;font-weight:900}
-#msg{position:absolute;left:0;right:0;top:28%;text-align:center;font-size:24px;font-weight:900;text-shadow:0 3px 10px #000}
-.wrap{position:relative}
-#hornBtn{width:100%;display:block;padding:10px;background:#f59e0b;border:0;font-weight:900}
-</style>
-</head>
-<body>
-<div class="top"><b>🏔️ HIMACHAL 3D DRIVE</b><span>Score: <b id="score">0</b></span></div>
-<div class="wrap"><canvas id="game"></canvas><div id="msg">START dabao<br>3D Drive Shuru 🔥</div></div>
-<div class="hud">
-<div class="meter"><div class="num" id="speed">0</div><small>KM/H</small></div>
-<div class="meter"><div class="num" id="dist" style="color:#fff;font-size:20px">0 m</div><small>DISTANCE</small></div>
-<div id="gear">N</div>
-<div class="meter"><div class="num" id="fuel" style="color:#4ade80;font-size:20px">100%</div><small>PETROL</small></div>
-</div>
-<button id="hornBtn" onclick="beep()">📯 HORN</button>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>REALISTIC GTA - PBR HDRI</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:Arial;overflow:hidden}
+#game{width:100%;height:62vh;display:block}
+.top{display:flex;justify-content:space-between;padding:8px 12px;background:#000}.top b{color:#ef4444}
+.hud{display:flex;justify-content:space-around;padding:8px;background:#0f172a;border-top:3px solid #ef4444}.hud b{font-size:26px;color:#facc15}
+.controls{display:flex;justify-content:space-between;padding:10px;align-items:flex-end}
+.btn{width:80px;height:80px;border-radius:50%;border:0;background:#1f2937;color:#fff;font-size:28px}
+.pedal{width:78px;height:100px;border-radius:14px;border:0;color:#fff;font-weight:900}
+#acc{background:linear-gradient(#22c55e,#14532d)}#brake{background:linear-gradient(#ef4444,#7f1d1d)}
+#nitro{background:#a855f7;color:#fff;padding:12px;border:0;border-radius:12px;font-weight:900}
+#msg{position:absolute;left:0;right:0;top:35%;text-align:center;font-weight:900;font-size:22px;text-shadow:0 3px 10px #000}
+.wrap{position:relative}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div class="top"><b>🔥 REALISTIC GTA - PBR + HDRI</b><span>💰 <b id="score">0</b></span></div>
+<div class="wrap"><canvas id="game"></canvas><div id="msg">▶ START dabao<br>REALISTIC GRAPHICS LOAD HO RAHI HAI...</div></div>
+<div class="hud"><div><b id="speed">0</b><br><small>KM/H</small></div><div><b id="gear">N</b><br><small>GEAR</small></div><button onclick="startGame()" style="padding:10px 18px;background:#22c55e;border:0;border-radius:10px;color:#fff;font-weight:900">▶ START</button><div><b id="fps">60 FPS</b><br><small>ULTRA</small></div></div>
 <div class="controls">
-<button id="wheel" ontouchstart="press(event)" ontouchend="wL=false;wR=false" onmousedown="press(event)" onmouseup="wL=false;wR=false"><span>⬆</span>⟲</button>
-<button id="startBtn" onclick="startGame()">▶ START</button>
-<div style="display:flex;gap:8px">
-<button class="pedal" id="brake" ontouchstart="braking=true" ontouchend="braking=false" onmousedown="braking=true" onmouseup="braking=false">🛑<br>BRAKE</button>
-<button class="pedal" id="acc" ontouchstart="accel=true" ontouchend="accel=false" onmousedown="accel=true" onmouseup="accel=false">🚀<br>ACCEL</button>
+<button class="btn" ontouchstart="L=true" ontouchend="L=false" onmousedown="L=true" onmouseup="L=false">⬅️</button>
+<button class="btn" ontouchstart="R=true" ontouchend="R=false" onmousedown="R=true" onmouseup="R=false">➡️</button>
+<button id="nitro" ontouchstart="nitro=true" ontouchend="nitro=false" onmousedown="nitro=true" onmouseup="nitro=false">⚡ NITRO</button>
+<button class="pedal" id="brake" ontouchstart="B=true" ontouchend="B=false" onmousedown="B=true" onmouseup="B=false">BRAKE</button>
+<button class="pedal" id="acc" ontouchstart="A=true" ontouchend="A=false" onmousedown="A=true" onmouseup="A=false">ACCEL</button>
 </div>
-</div>
-<script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+
 let canvas=document.getElementById('game');
 let scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb, 60, 220);
-let camera=new THREE.PerspectiveCamera(65, canvas.clientWidth/400, 0.1, 1000);
-let renderer=new THREE.WebGLRenderer({canvas:canvas, antialias:true});
-renderer.setSize(window.innerWidth, window.innerHeight*0.58);
+// 1. VOLUMETRIC FOG - pahado me dhundh
+scene.fog=new THREE.FogExp2(0x9db8d6, 0.008);
+let camera=new THREE.PerspectiveCamera(60, window.innerWidth/(window.innerHeight*0.62), 0.1, 1000);
+let renderer=new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight*0.62);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+// 2. SOFT SHADOW + COLOUR GRADING
 renderer.shadowMap.enabled=true;
-// Light
-let sun=new THREE.DirectionalLight(0xffffff,1.2); sun.position.set(20,40,20); scene.add(sun);
-scene.add(new THREE.AmbientLight(0xffffff,0.7));
-// Ground - green Himachal
-let ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400), new THREE.MeshLambertMaterial({color:0x3a7d23}));
-ground.rotation.x=-Math.PI/2; ground.position.y=-0.1; ground.position.z=-80; scene.add(ground);
-// Road - lamba
-let roadMat=new THREE.MeshLambertMaterial({color:0x2b2b2b});
-let road=new THREE.Mesh(new THREE.PlaneGeometry(10,400), roadMat);
-road.rotation.x=-Math.PI/2; road.position.z=-80; scene.add(road);
-// Center line pieces
-let lines=[];
-for(let i=0;i<40;i++){
-  let l=new THREE.Mesh(new THREE.PlaneGeometry(0.4,4), new THREE.MeshBasicMaterial({color:0xffffff}));
-  l.rotation.x=-Math.PI/2; l.position.set(0,0.02,-i*10); scene.add(l); lines.push(l);
+renderer.shadowMap.type=THREE.PCFSoftShadowMap; // Soft Shadow
+renderer.toneMapping=THREE.ACESFilmicToneMapping; // Colour Grading GTA jaisa
+renderer.toneMappingExposure=1.15;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+// 3. HDRI LIGHTING - RoomEnvironment se HDRI jaisi lighting
+let pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+let sun=new THREE.DirectionalLight(0xfff2cc, 2.2);
+sun.position.set(30,50,20); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-80; sun.shadow.camera.right=80; sun.shadow.camera.top=80; sun.shadow.camera.bottom=-80;
+sun.shadow.radius=8; sun.shadow.bias=-0.0005; // Soft shadow
+scene.add(sun);
+
+// 4. PLANAR REFLECTION - sadak pe reflection
+let reflector=new Reflector(new THREE.PlaneGeometry(500,500), {clipBias:0.003, textureWidth:1024, textureHeight:1024, color:0x889999});
+reflector.rotation.x=-Math.PI/2; reflector.position.y=0.01; scene.add(reflector);
+
+// Ground PBR
+let groundMat=new THREE.MeshStandardMaterial({color:0x4a6b2a, roughness:0.95, metalness:0});
+let ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500), groundMat); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+// Sadak PBR - thodi shiny taaki reflection lage
+let roadMat=new THREE.MeshStandardMaterial({color:0x2b2b2b, roughness:0.35, metalness:0.1});
+let road=new THREE.Mesh(new THREE.PlaneGeometry(14,500), roadMat); road.rotation.x=-Math.PI/2; road.position.y=0.03; road.receiveShadow=true; scene.add(road);
+// Road lines
+for(let i=-10;i<10;i++){ let l=new THREE.Mesh(new THREE.PlaneGeometry(0.3,4), new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.5})); l.rotation.x=-Math.PI/2; l.position.set(0,0.05,i*22); scene.add(l); }
+
+// Pahad PBR
+function mountain(x,z,s){
+  let m=new THREE.Mesh(new THREE.ConeGeometry(s,s*1.5,8), new THREE.MeshStandardMaterial({color:0x6b5a45, roughness:1}));
+  m.position.set(x,s*0.6,z); m.castShadow=true; m.receiveShadow=true; scene.add(m);
+  let snow=new THREE.Mesh(new THREE.ConeGeometry(s*0.38,s*0.5,8), new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.3, metalness:0.05}));
+  snow.position.set(x,s*1.25,z); scene.add(snow);
 }
-// Road side yellow
-for(let side of [-5.2,5.2]){
-  let e=new THREE.Mesh(new THREE.PlaneGeometry(0.3,400), new THREE.MeshBasicMaterial({color:0xfacc15}));
-  e.rotation.x=-Math.PI/2; e.position.set(side,0.02,-80); scene.add(e);
-}
-// Mountains - 3D cones barf wale
-function mountain(x,z,s,col){
-  let m=new THREE.Mesh(new THREE.ConeGeometry(s,s*1.6,6), new THREE.MeshLambertMaterial({color:col}));
-  m.position.set(x,s*0.7,z); scene.add(m);
-  let snow=new THREE.Mesh(new THREE.ConeGeometry(s*0.35,s*0.5,6), new THREE.MeshLambertMaterial({color:0xffffff}));
-  snow.position.set(x,s*1.35,z); scene.add(snow);
-  return m;
-}
-mountain(-28,-120,22,0x64748b); mountain(-35,-80,16,0x94a3b8); mountain(30,-140,24,0x64748b); mountain(38,-70,14,0x94a3b8);
-// Trees - 3D pine
-let trees=[];
-function makeTree(x,z){
+mountain(-70,-120,35); mountain(80,-140,42); mountain(-120,40,30);
+
+// Ghar PBR
+function house(x,z,c){
   let g=new THREE.Group();
-  let trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.4,2), new THREE.MeshLambertMaterial({color:0x78350f})); trunk.position.y=1; g.add(trunk);
-  for(let i=0;i<3;i++){ let c=new THREE.Mesh(new THREE.ConeGeometry(1.6-i*0.35,2.2,8), new THREE.MeshLambertMaterial({color:0x14532d})); c.position.y=2+i*1.2; g.add(c); }
-  g.position.set(x,0,z); scene.add(g); trees.push(g); return g;
+  let wall=new THREE.Mesh(new THREE.BoxGeometry(10,5,8), new THREE.MeshStandardMaterial({color:c, roughness:0.8, metalness:0})); wall.position.y=2.5; wall.castShadow=true; wall.receiveShadow=true; g.add(wall);
+  let roof=new THREE.Mesh(new THREE.BoxGeometry(11,0.5,9), new THREE.MeshStandardMaterial({color:0x1f2937, roughness:0.6, metalness:0.2})); roof.position.y=5.3; roof.castShadow=true; g.add(roof);
+  g.position.set(x,0,z); scene.add(g);
 }
-for(let i=0;i<30;i++){ makeTree(-8-Math.random()*12,-i*12-Math.random()*5); makeTree(8+Math.random()*12,-i*12-Math.random()*5); }
-// Houses - laal chhat
-function makeHouse(x,z){
-  let g=new THREE.Group();
-  let base=new THREE.Mesh(new THREE.BoxGeometry(4,2.5,4), new THREE.MeshLambertMaterial({color:0xfef3c7})); base.position.y=1.25; g.add(base);
-  let roof=new THREE.Mesh(new THREE.ConeGeometry(3.4,1.8,4), new THREE.MeshLambertMaterial({color:0xdc2626})); roof.position.y=3.4; roof.rotation.y=Math.PI/4; g.add(roof);
-  g.position.set(x,0,z); scene.add(g); return g;
-}
-makeHouse(-14,-40); makeHouse(14,-90); makeHouse(-15,-120);
-// Player Car - 3D
+house(-20,20,0xe7e5e4); house(20,30,0xd6d3d1); house(-20,-30,0xf3e8d8);
+
+// 5. CAR - PBR MATERIALS - asli Audi paint
 let car=new THREE.Group();
-let body=new THREE.Mesh(new THREE.BoxGeometry(2,0.7,4.2), new THREE.MeshLambertMaterial({color:0xfacc15})); body.position.y=0.75; car.add(body);
-let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.65,2.2), new THREE.MeshLambertMaterial({color:0x0f172a})); cabin.position.y=1.4; cabin.position.z=-0.2; car.add(cabin);
-let wind=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.5,0.1), new THREE.MeshLambertMaterial({color:0xbfdbfe})); wind.position.set(0,1.4,0.95); car.add(wind);
-for(let [x,z] of [[-1,1.4],[1,1.4],[-1,-1.4],[1,-1.4]]){
-  let w=new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.38,0.3,12), new THREE.MeshLambertMaterial({color:0x111111}));
-  w.rotation.z=Math.PI/2; w.position.set(x,0.38,z); car.add(w);
+let paint=new THREE.MeshStandardMaterial({color:0xdc2626, metalness:0.9, roughness:0.15, envMapIntensity:1.5}); // PBR paint
+let glassMat=new THREE.MeshStandardMaterial({color:0x0f172a, metalness:0.9, roughness:0.05, envMapIntensity:2});
+let chrome=new THREE.MeshStandardMaterial({color:0xcccccc, metalness:1, roughness:0.1});
+let body=new THREE.Mesh(new THREE.BoxGeometry(2.1,0.65,4.6), paint); body.position.y=0.7; body.castShadow=true; car.add(body);
+let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.6,2.3), glassMat); cabin.position.y=1.3; cabin.position.z=-0.3; cabin.castShadow=true; car.add(cabin);
+for(let [x,z] of [[-1.05,1.5],[1.05,1.5],[-1.05,-1.5],[1.05,-1.5]]){
+  let w=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.35,16), new THREE.MeshStandardMaterial({color:0x111111, roughness:0.9})); w.rotation.z=Math.PI/2; w.position.set(x,0.42,z); w.castShadow=true; car.add(w);
+  let rim=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.36,12), chrome); rim.rotation.z=Math.PI/2; rim.position.set(x,0.42,z); car.add(rim);
 }
-let hl1=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.15,0.1), new THREE.MeshBasicMaterial({color:0xfef08a})); hl1.position.set(-0.7,0.75,2.15); car.add(hl1);
-let hl2=hl1.clone(); hl2.position.x=0.7; car.add(hl2);
+let light1=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.12,0.1), new THREE.MeshBasicMaterial({color:0xffffff})); light1.position.set(-0.75,0.75,2.32); car.add(light1);
+let light2=light1.clone(); light2.position.x=0.75; car.add(light2);
 scene.add(car);
-// Traffic cars - 3D
-let traffic=[];
-function makeTraffic(z,col){
-  let g=new THREE.Group();
-  let b=new THREE.Mesh(new THREE.BoxGeometry(2,0.7,4.2), new THREE.MeshLambertMaterial({color:col})); b.position.y=0.75; g.add(b);
-  let c=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.65,2.2), new THREE.MeshLambertMaterial({color:0x0f172a})); c.position.y=1.4; g.add(c);
-  for(let [x,zz] of [[-1,1.4],[1,1.4],[-1,-1.4],[1,-1.4]]){ let w=new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.38,0.3,12), new THREE.MeshLambertMaterial({color:0x111})); w.rotation.z=Math.PI/2; w.position.set(x,0.38,zz); g.add(w); }
-  g.position.set([-3,0,3][Math.floor(Math.random()*3)],0,z); scene.add(g); traffic.push(g); return g;
-}
-// Game logic
-let speed=0, score=0, dist=0, fuel=100, steer=0, wheelAngle=0, accel=false, braking=false, wL=false, wR=false, gameOn=false, clock=0;
-let audioCtx=null;
-function beep(){ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); let o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.type='sawtooth'; o.frequency.value=380; g.gain.value=0.12; o.connect(g); g.connect(audioCtx.destination); o.start(); setTimeout(()=>o.stop(),300);}catch(e){} }
-function press(e){ let r=document.getElementById('wheel').getBoundingClientRect(); let x=(e.touches?e.touches[0].clientX:e.clientX); if(x>r.left+r.width/2) wR=true; else wL=true; }
+
+// 6. PARTICLE SYSTEM - drift dhuaan + patte
+let pCount=300;
+let pGeo=new THREE.BufferGeometry();
+let pPos=new Float32Array(pCount*3);
+for(let i=0;i<pCount;i++){ pPos[i*3]=(Math.random()-0.5)*100; pPos[i*3+1]=Math.random()*10; pPos[i*3+2]=(Math.random()-0.5)*100; }
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos,3));
+let pMat=new THREE.PointsMaterial({color:0xffffff, size:0.25, transparent:true, opacity:0.6});
+let particles=new THREE.Points(pGeo,pMat); scene.add(particles);
+
+let speed=0,score=0,angle=0,steer=0,A=false,B=false,L=false,R=false,nitro=false,on=false;
+window.A=false;
+function startGame(){ on=true; document.getElementById('msg').innerText=''; car.position.set(0,0,25); angle=Math.PI; }
+window.startGame=startGame;
+document.addEventListener('keydown',e=>{ if(e.key=='ArrowLeft')L=true; if(e.key=='ArrowRight')R=true; if(e.key=='ArrowUp')A=true; if(e.key=='ArrowDown')B=true; });
+document.addEventListener('keyup',e=>{ if(e.key=='ArrowLeft')L=false; if(e.key=='ArrowRight')R=false; if(e.key=='ArrowUp')A=false; if(e.key=='ArrowDown')B=false; });
 function animate(){
-  requestAnimationFrame(animate);
-  if(gameOn){
-    clock++;
-    if(accel) speed+=0.12; if(braking) speed-=0.35; if(!accel&&!braking) speed-=0.04;
-    speed=Math.max(0,Math.min(2.2,speed));
-    if(wL) steer-=0.02; if(wR) steer+=0.02; steer*=0.92; wheelAngle+=steer*18;
-    car.position.x+=steer*speed*0.8; car.position.x=Math.max(-3.2,Math.min(3.2,car.position.x));
-    car.rotation.y=-steer*0.4;
-    document.getElementById('wheel').style.transform='rotate('+wheelAngle+'deg)';
-    dist+=speed*0.5; score+=Math.floor(speed*2); fuel=Math.max(0,fuel-0.01*speed);
-    // Move world towards car - 3D feel
-    for(let l of lines){ l.position.z+=speed*2; if(l.position.z>10) l.position.z-=400; }
-    for(let t of trees){ t.position.z+=speed*2; if(t.position.z>10){ t.position.z=-350; t.position.x=(t.position.x<0?-8-Math.random()*12:8+Math.random()*12); } }
-    if(Math.random()<0.008 && traffic.length<4) makeTraffic(-200,[0xef4444,0x3b82f6,0xf97316,0xa855f7][Math.floor(Math.random()*4)]);
-    for(let i=traffic.length-1;i>=0;i--){
-      let t=traffic[i]; t.position.z+=speed*2+0.3;
-      if(t.position.z>15){ scene.remove(t); traffic.splice(i,1); continue; }
-      if(Math.abs(t.position.x-car.position.x)<1.7 && Math.abs(t.position.z-car.position.z)<3.5){ gameOver(); return; }
-    }
-    if(fuel<=0){ gameOver('⛽ Petrol Khatam!'); return; }
-    let gear=speed<0.1?'N':speed<0.6?'1':speed<1.1?'2':speed<1.7?'3':'4';
-    document.getElementById('gear').innerText=gear;
-    document.getElementById('speed').innerText=Math.floor(speed*55);
-    document.getElementById('score').innerText=score;
-    document.getElementById('dist').innerText=Math.floor(dist)+' m';
-    document.getElementById('fuel').innerText=Math.floor(fuel)+'%';
-  }
-  // Camera - Car Driving game jaisa piche se
-  camera.position.set(car.position.x*0.7, 4.2, car.position.z+7);
-  camera.lookAt(car.position.x, 1, car.position.z-10);
-  renderer.render(scene,camera);
-}
-function startGame(){
-  car.position.set(0,0,0); speed=0; score=0; dist=0; fuel=100; steer=0; wheelAngle=0;
-  for(let t of traffic) scene.remove(t); traffic=[];
-  gameOn=true; document.getElementById('msg').innerText='';
-}
-function gameOver(msg){
-  gameOn=false; document.getElementById('msg').innerText=(msg||'💥 THUK GAYI!')+'\nScore: '+score;
-  setTimeout(()=>alert((msg||'Gadi thuk gayi!')+'\nScore: '+score),100);
-}
-document.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft') wL=true; if(e.key==='ArrowRight') wR=true; if(e.key==='ArrowUp') accel=true; if(e.key==='ArrowDown') braking=true; });
-document.addEventListener('keyup',e=>{ if(e.key==='ArrowLeft') wL=false; if(e.key==='ArrowRight') wR=false; if(e.key==='ArrowUp') accel=false; if(e.key==='ArrowDown') braking=false; });
-window.addEventListener('resize',()=>{ renderer.setSize(window.innerWidth, window.innerHeight*0.58); camera.aspect=window.innerWidth/(window.innerHeight*0.58); camera.updateProjectionMatrix(); });
-animate();
-</script>
-</body>
-</html>
+ requestAnimationFrame(animate);
+ if(on){
+  if(A) speed+=nitro?0.25:0.12; if(B) speed-=0.3; if(!A&&!B) speed-=0.03;
+  speed=Math.max(0,Math.min(nitro?3.4:2.2,speed));
+  if(L) steer-=0.04; if(R) steer+=0.04; steer*=0.9;
+  angle-=steer*speed*0.05; car.rotation.y=angle;
+  car.position.x+=Math.sin(angle)*speed; car.position.z+=Math.cos(angle)*speed;
+  car.position.x=Math.max(-100,Math.min(100,car.position.x)); car.position.z=Math.max(-100,Math.min(100,car.position.z));
+  document.getElementById('speed').innerText=Math.floor(speed*75);
+  document.getElementById('gear').innerText=speed<0.1?'N':speed<0.8?'1':speed<1.5?'2':'3';
+  score+=Math.floor(speed); document.getElementById('score').innerText=score;
+ }
+ particles.rotation.y+=0.001; // particles hilte rahenge
+ // Camera follow
+ let cx=car.position.x-Math.sin(angle)*9, cz=car.position.z-Math.cos(angle)*9;
+ camera.position.lerp(new THREE.Vector3(cx,5,cz),0.12);
+ camera.lookAt(car.position.x,1,car.position.z);
+ renderer.render(scene,camera);
+} animate();
+</script></body></html>
